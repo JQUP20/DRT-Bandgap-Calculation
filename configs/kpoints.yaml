@@ -1,0 +1,179 @@
+# K-point Sampling Configuration
+# Defines k-point grids and high-symmetry paths for various crystal structures
+
+# Monkhorst-Pack grids for self-consistent calculations
+scf_grids:
+  quick:
+    cubic: [4, 4, 4]
+    hexagonal: [4, 4, 3]
+    description: "Fast calculations, not converged"
+
+  standard:
+    cubic: [8, 8, 8]
+    hexagonal: [8, 8, 6]
+    description: "Standard production quality"
+
+  high_quality:
+    cubic: [12, 12, 12]
+    hexagonal: [12, 12, 8]
+    description: "High quality, well-converged"
+
+# High-symmetry k-point paths for band structure calculations
+# Following conventions from: https://doi.org/10.1016/j.commatsci.2010.05.010
+
+band_paths:
+  # Face-centered cubic (FCC) - e.g., Si, GaAs
+  fcc:
+    path: "GXWKGLUWLK|UX"
+    description: "Standard FCC path"
+    special_points:
+      G: [0.0, 0.0, 0.0]     # Gamma point
+      X: [0.5, 0.0, 0.5]     # X point
+      W: [0.5, 0.25, 0.75]   # W point
+      K: [0.375, 0.375, 0.75] # K point
+      L: [0.5, 0.5, 0.5]     # L point
+      U: [0.625, 0.25, 0.625] # U point
+
+  # Hexagonal (Wurtzite) - e.g., GaN, ZnO
+  hexagonal:
+    path: "GMKGALHA|LM|KH"
+    description: "Hexagonal/Wurtzite path"
+    special_points:
+      G: [0.0, 0.0, 0.0]        # Gamma
+      M: [0.5, 0.0, 0.0]        # M
+      K: [0.333, 0.333, 0.0]    # K
+      A: [0.0, 0.0, 0.5]        # A
+      L: [0.5, 0.0, 0.5]        # L
+      H: [0.333, 0.333, 0.5]    # H
+
+  # Simple cubic
+  simple_cubic:
+    path: "GXMGRX|MR"
+    description: "Simple cubic path"
+    special_points:
+      G: [0.0, 0.0, 0.0]
+      X: [0.5, 0.0, 0.0]
+      M: [0.5, 0.5, 0.0]
+      R: [0.5, 0.5, 0.5]
+
+  # Body-centered cubic (BCC)
+  bcc:
+    path: "GHNGP|PH|PN"
+    description: "BCC path"
+    special_points:
+      G: [0.0, 0.0, 0.0]
+      H: [0.5, -0.5, 0.5]
+      N: [0.0, 0.0, 0.5]
+      P: [0.25, 0.25, 0.25]
+
+# Material-specific k-point configurations
+materials:
+  Si:
+    structure: "fcc"
+    lattice_type: "diamond"
+    scf_kpts: [8, 8, 8]
+    dos_kpts: [12, 12, 12]
+    band_path: "GXWKGLUWLK"
+    npoints: 60
+    notes: "Indirect gap at G-X, need good sampling"
+
+  GaN:
+    structure: "hexagonal"
+    lattice_type: "wurtzite"
+    scf_kpts: [8, 8, 6]
+    dos_kpts: [12, 12, 8]
+    band_path: "GMKGALHA"
+    npoints: 60
+    notes: "Direct gap at Gamma, hexagonal symmetry"
+
+  GaAs:
+    structure: "fcc"
+    lattice_type: "zincblende"
+    scf_kpts: [8, 8, 8]
+    dos_kpts: [12, 12, 12]
+    band_path: "GXWKGLUWLK"
+    npoints: 60
+    notes: "Direct gap at Gamma"
+
+  Ge:
+    structure: "fcc"
+    lattice_type: "diamond"
+    scf_kpts: [8, 8, 8]
+    dos_kpts: [12, 12, 12]
+    band_path: "GXWKGLUWLK"
+    npoints: 60
+    notes: "Indirect gap similar to Si"
+
+  AlN:
+    structure: "hexagonal"
+    lattice_type: "wurtzite"
+    scf_kpts: [8, 8, 6]
+    dos_kpts: [12, 12, 8]
+    band_path: "GMKGALHA"
+    npoints: 60
+    notes: "Wide bandgap, wurtzite structure"
+
+# K-point density recommendations
+# k-spacing is the inverse of k-point density (Å^-1)
+kpoint_density:
+  low:
+    spacing: 0.10  # Å^-1
+    description: "~10 k-points per Å^-1, very coarse"
+    use_case: "Initial testing only"
+
+  medium:
+    spacing: 0.05  # Å^-1
+    description: "~20 k-points per Å^-1, reasonable"
+    use_case: "Standard calculations"
+
+  high:
+    spacing: 0.03  # Å^-1
+    description: "~33 k-points per Å^-1, well-converged"
+    use_case: "Production quality"
+
+  very_high:
+    spacing: 0.02  # Å^-1
+    description: "~50 k-points per Å^-1, very dense"
+    use_case: "High-accuracy or DOS calculations"
+
+# Convergence testing grids
+convergence_test_grids:
+  cubic:
+    - [2, 2, 2]
+    - [4, 4, 4]
+    - [6, 6, 6]
+    - [8, 8, 8]
+    - [10, 10, 10]
+    - [12, 12, 12]
+    - [14, 14, 14]
+
+  hexagonal:
+    - [2, 2, 2]
+    - [4, 4, 3]
+    - [6, 6, 4]
+    - [8, 8, 6]
+    - [10, 10, 7]
+    - [12, 12, 8]
+
+# Special considerations
+notes:
+  - "K-point grids should be converged to within 0.01 eV total energy"
+  - "Hexagonal systems: use ~2:1 ratio for a:c k-points"
+  - "Band structure paths: use at least 40-60 points per segment"
+  - "DOS calculations: use denser grids than SCF (1.5-2x)"
+  - "Always include Gamma point in the grid"
+  - "For metals, use denser grids and appropriate smearing"
+
+# Brillouin zone symmetry
+symmetry:
+  time_reversal: true
+  description: "Use time-reversal symmetry to reduce k-points"
+
+  point_group: true
+  description: "Use point group symmetry to reduce k-points"
+
+# References
+references:
+  - "Setyawan & Curtarolo, Comp. Mat. Sci. 49, 299 (2010)"
+  - "Monkhorst & Pack, Phys. Rev. B 13, 5188 (1976)"
+  - "Materials Project: https://materialsproject.org/"

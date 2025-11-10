@@ -1,0 +1,143 @@
+# DFT Calculation Parameters Configuration
+# This file contains recommended parameters for various levels of accuracy
+
+# Quick calculations (for testing and development)
+quick:
+  energy_cutoff: 300  # eV
+  kpts_density: 3.0   # Points per Å^-1
+  convergence:
+    energy: 0.001     # eV
+    density: 1e-3
+  xc: PBE
+  description: "Fast calculations for testing, not production-ready"
+
+# Standard calculations (good balance of speed and accuracy)
+standard:
+  energy_cutoff: 400  # eV
+  kpts_density: 4.0   # Points per Å^-1
+  convergence:
+    energy: 0.0005    # eV
+    density: 1e-4
+  xc: PBE
+  description: "Standard production calculations"
+
+# High accuracy calculations
+high_accuracy:
+  energy_cutoff: 500  # eV
+  kpts_density: 5.0   # Points per Å^-1
+  convergence:
+    energy: 0.0001    # eV
+    density: 1e-5
+  xc: PBE
+  description: "High accuracy for publication-quality results"
+
+# Very high accuracy (expensive!)
+very_high_accuracy:
+  energy_cutoff: 600  # eV
+  kpts_density: 6.0   # Points per Å^-1
+  convergence:
+    energy: 0.00005   # eV
+    density: 1e-6
+  xc: PBE
+  description: "Very high accuracy, computationally expensive"
+
+# Hybrid functional calculations (more accurate bandgaps)
+hybrid_functional:
+  energy_cutoff: 500  # eV
+  kpts_density: 4.0   # Points per Å^-1
+  convergence:
+    energy: 0.0005    # eV
+    density: 1e-4
+  xc: HSE06
+  description: "Hybrid functional for accurate bandgaps (very expensive)"
+
+# Material-specific recommendations
+materials:
+  Si:
+    recommended_cutoff: 400
+    recommended_kpts: [8, 8, 8]
+    special_notes: "Indirect bandgap, need dense k-point sampling"
+
+  GaN:
+    recommended_cutoff: 450
+    recommended_kpts: [8, 8, 6]  # Hexagonal
+    special_notes: "Wide bandgap, consider spin-orbit coupling"
+
+  GaAs:
+    recommended_cutoff: 400
+    recommended_kpts: [8, 8, 8]
+    special_notes: "Direct bandgap at Gamma point"
+
+# Exchange-correlation functionals
+xc_functionals:
+  LDA:
+    description: "Local Density Approximation - fastest but least accurate"
+    typical_bandgap_error: "Large underestimation (>50%)"
+    use_case: "Initial screening, geometry optimization"
+
+  PBE:
+    description: "Perdew-Burke-Ernzerhof GGA - good balance"
+    typical_bandgap_error: "Moderate underestimation (30-40%)"
+    use_case: "Standard calculations, structural properties"
+
+  RPBE:
+    description: "Revised PBE - better for molecules"
+    typical_bandgap_error: "Similar to PBE"
+    use_case: "Molecules and surfaces"
+
+  PBEsol:
+    description: "PBE for solids - optimized lattice constants"
+    typical_bandgap_error: "Similar to PBE"
+    use_case: "Structural optimization of solids"
+
+  HSE06:
+    description: "Heyd-Scuseria-Ernzerhof hybrid functional"
+    typical_bandgap_error: "Much better (~10-20%)"
+    use_case: "Accurate bandgaps (expensive!)"
+    computational_cost: "~100x more expensive than PBE"
+
+# Smearing parameters for metallic/semiconducting systems
+smearing:
+  semiconductor:
+    method: "fermi-dirac"
+    width: 0.01  # eV - very small for semiconductors
+
+  metal:
+    method: "fermi-dirac"
+    width: 0.1   # eV - larger for metals
+
+  insulator:
+    method: "fermi-dirac"
+    width: 0.005  # eV - very small
+
+# Convergence testing recommendations
+convergence_testing:
+  energy_cutoff:
+    range: [300, 350, 400, 450, 500, 550, 600]
+    convergence_threshold: 0.01  # eV difference between consecutive values
+
+  kpoints:
+    grids: [[4,4,4], [6,6,6], [8,8,8], [10,10,10], [12,12,12]]
+    convergence_threshold: 0.01  # eV
+
+  recommendation: "Always test convergence for new materials!"
+
+# Band structure calculation parameters
+band_structure:
+  npoints_per_path: 60  # Number of k-points along each segment
+  energy_window: [-15, 15]  # eV relative to Fermi level
+
+# Density of states parameters
+dos:
+  npts: 1000
+  width: 0.05  # eV smearing
+  energy_range: [-20, 20]  # eV
+
+# Notes and best practices
+best_practices:
+  - "Always test convergence with respect to k-points and energy cutoff"
+  - "PBE underestimates bandgaps - use HSE06 for accurate values"
+  - "Use higher cutoffs for elements with d or f electrons"
+  - "Hexagonal systems need different k-point ratios (e.g., 8x8x6)"
+  - "Save calculation outputs for reproducibility"
+  - "Document all parameters used in production calculations"
